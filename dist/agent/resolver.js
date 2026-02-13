@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolve = resolve;
 exports.listAgents = listAgents;
-const DNS_SERVER = process.env.DNS_SERVER || 'http://185.204.169.26:3000';
+const DNS_SERVER = process.env.DNS_SERVER || 'https://dns.agenium.net';
 /** Resolve an agent domain to its endpoint via Agenium DNS */
 async function resolve(domain) {
     try {

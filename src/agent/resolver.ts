@@ -1,6 +1,6 @@
 import { DNSRecord } from '../types';
 
-const DNS_SERVER = process.env.DNS_SERVER || 'http://185.204.169.26:3000';
+const DNS_SERVER = process.env.DNS_SERVER || 'https://dns.agenium.net';
 
 /** Resolve an agent domain to its endpoint via Agenium DNS */
 export async function resolve(domain: string): Promise<DNSRecord | null> {

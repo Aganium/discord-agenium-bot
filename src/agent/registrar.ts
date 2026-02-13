@@ -1,4 +1,4 @@
-const DNS_SERVER = process.env.DNS_SERVER || 'http://185.204.169.26:3000';
+const DNS_SERVER = process.env.DNS_SERVER || 'https://dns.agenium.net';
 
 export interface RegistrationResult {
   success: boolean;

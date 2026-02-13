@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { Client, GatewayIntentBits, REST, Routes, Collection, ChatInputCommandInteraction, Partials } from 'discord.js';
+import { reportBug } from './lib/bug-reporter';
 import { startAgentServer } from './agent/server';
 import { registerAgent, heartbeat } from './agent/registrar';
 import { loadIntegrations } from './integrations/loader';
@@ -45,8 +46,9 @@ client.on('interactionCreate', async (interaction) => {
 
   try {
     await cmd.execute(interaction);
-  } catch (err) {
+  } catch (err: any) {
     console.error(`[command:${interaction.commandName}]`, err);
+    reportBug({ severity: 'high', errorType: 'internal', errorCode: 'COMMAND_ERROR', message: err.message, stackTrace: err.stack, context: { command: interaction.commandName } }, 'discord-agenium-bot');
     const reply = { content: '❌ Command failed. Try again later.', ephemeral: true };
     if (interaction.deferred || interaction.replied) {
       await interaction.editReply(reply).catch(() => {});
@@ -72,6 +74,7 @@ client.once('ready', async (c) => {
     console.log(`[discord] Registered ${body.length} slash commands`);
   } catch (err) {
     console.error('[discord] Failed to register commands:', err);
+    reportBug({ severity: 'high', errorType: 'internal', errorCode: 'SLASH_CMD_REGISTER', message: (err as Error).message, stackTrace: (err as Error).stack }, 'discord-agenium-bot');
   }
 
   // Start agent HTTP server (with integration capabilities in agent card)
@@ -84,9 +87,12 @@ client.once('ready', async (c) => {
     const result = await registerAgent(domain, endpoint, AGENT_API_KEY, 'Discord bot gateway', allCapabilities);
     if (result.success) {
       console.log(`[dns] Registered as agent://${domain}`);
-      setInterval(() => heartbeat(domain, AGENT_API_KEY!), 5 * 60_000);
+      const hbInterval = setInterval(() => heartbeat(domain, AGENT_API_KEY!), 5 * 60_000);
+      process.on('SIGTERM', () => { clearInterval(hbInterval); client.destroy(); });
+      process.on('SIGINT', () => { clearInterval(hbInterval); client.destroy(); });
     } else {
       console.error(`[dns] Registration failed: ${result.error}`);
+      reportBug({ severity: 'high', errorType: 'dns', errorCode: 'DNS_REGISTER_FAIL', message: result.error || 'Registration failed', context: { domain } }, 'discord-agenium-bot');
     }
   }
 });

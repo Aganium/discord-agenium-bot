@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.registerAgent = registerAgent;
 exports.heartbeat = heartbeat;
-const DNS_SERVER = process.env.DNS_SERVER || 'http://185.204.169.26:3000';
+const DNS_SERVER = process.env.DNS_SERVER || 'https://dns.agenium.net';
 /** Register this bot as an agent on the Agenium DNS */
 async function registerAgent(domain, endpoint, apiKey, description = 'Discord bot gateway') {
     try {

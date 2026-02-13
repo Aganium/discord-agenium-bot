@@ -2,6 +2,7 @@ import express from 'express';
 import { Client } from 'discord.js';
 import { AgentMessage } from '../types';
 import { deliverToDiscord } from './bridge';
+import { reportBug } from '../lib/bug-reporter';
 
 /** Start the HTTP server that receives incoming agent:// messages */
 export function startAgentServer(client: Client, port: number, capabilities?: string[]): express.Express {
@@ -43,6 +44,7 @@ export function startAgentServer(client: Client, port: number, capabilities?: st
     if (result.success) {
       res.json({ status: 'delivered' });
     } else {
+      reportBug({ severity: 'medium', errorType: 'internal', errorCode: 'DELIVER_FAIL', message: result.error || 'Delivery failed', endpoint: '/', context: { from: msg.from } }, 'discord-agenium-bot');
       res.status(result.error?.includes('Rate limited') ? 429 : 500).json({ error: result.error });
     }
   });
